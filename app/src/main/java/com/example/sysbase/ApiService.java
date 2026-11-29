@@ -10,7 +10,6 @@ import retrofit2.http.Header;
 import retrofit2.http.Multipart;
 import retrofit2.http.POST;
 import retrofit2.http.Part;
-import retrofit2.http.Path;
 
 public interface ApiService {
 
@@ -32,17 +31,5 @@ public interface ApiService {
             @Part("description") RequestBody description,
             @Part("priority") RequestBody priority,
             @Part MultipartBody.Part image
-    );
-
-    // Obtener los tickets del empleado autenticado
-    @GET("employee/tickets")
-    Call<List<TicketItem>> getEmployeeTickets(@Header("Authorization") String token);
-
-    // Agregar comentario / respuesta a un ticket
-    @POST("tickets/{id}/comments")
-    Call<CommentResponse> addTicketComment(
-            @Header("Authorization") String token,
-            @Path("id") String ticketId,
-            @Body CommentRequest body
     );
 }
