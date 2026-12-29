@@ -2,6 +2,11 @@ plugins {
     alias(libs.plugins.android.application)
 }
 
+// Los reportes funcionan incluso antes de configurar el proyecto de Firebase.
+if (file("google-services.json").isFile()) {
+    apply plugin: "com.google.gms.google-services"
+}
+
 android {
     namespace 'com.example.sysbase'
     compileSdk {
@@ -32,6 +37,8 @@ android {
 }
 
 dependencies {
+    implementation platform(libs.firebase.bom)
+    implementation libs.firebase.messaging
     implementation libs.activity.ktx
     implementation libs.appcompat
     implementation libs.constraintlayout

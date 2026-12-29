@@ -52,6 +52,7 @@
 
             <ImageView
                 android:id="@+id/btnNotifications"
+                android:contentDescription="Abrir reportes"
                 android:layout_width="32dp"
                 android:layout_height="32dp"
                 android:layout_gravity="center"
@@ -60,19 +61,6 @@
                 android:src="@android:drawable/ic_popup_reminder"
                 app:tint="#4A5568" />
 
-            <TextView
-                android:layout_width="18dp"
-                android:layout_height="18dp"
-                android:layout_gravity="top|end"
-                android:layout_marginTop="6dp"
-                android:layout_marginEnd="6dp"
-                android:background="@drawable/bg_input"
-                android:backgroundTint="#E53935"
-                android:gravity="center"
-                android:text="2"
-                android:textColor="@android:color/white"
-                android:textSize="10sp"
-                android:textStyle="bold" />
         </FrameLayout>
     </androidx.constraintlayout.widget.ConstraintLayout>
 

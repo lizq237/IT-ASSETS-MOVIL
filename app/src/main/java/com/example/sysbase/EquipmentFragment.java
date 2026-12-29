@@ -141,15 +141,6 @@ public class EquipmentFragment extends Fragment {
         });
     }
     private void volverAlLogin() {
-        requireActivity()
-                .getSharedPreferences("UserSession", Context.MODE_PRIVATE)
-                .edit()
-                .clear()
-                .apply();
-
-        Intent intent = new Intent(requireActivity(), LoginActivity.class);
-        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK
-                | Intent.FLAG_ACTIVITY_CLEAR_TASK);
-        startActivity(intent);
+        Session.end(requireActivity(), null);
     }
 }

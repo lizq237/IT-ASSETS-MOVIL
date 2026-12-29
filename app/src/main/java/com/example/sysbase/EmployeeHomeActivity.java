@@ -1,5 +1,8 @@
 package com.example.sysbase;
 
+import android.Manifest;
+import android.content.pm.PackageManager;
+import android.os.Build;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.os.Bundle;
@@ -36,7 +39,7 @@ public class EmployeeHomeActivity extends AppCompatActivity {
         if (role.equals("admin_ti") || role.equals("tecnico")) {
             menu.findItem(R.id.nav_tickets).setTitle("Gestión de Reportes");
         } else {
-            menu.findItem(R.id.nav_tickets).setTitle("Mis Tickets");
+            menu.findItem(R.id.nav_tickets).setTitle("Mis Reportes");
         }
 
         // btn flotante para reportar falla
@@ -79,9 +82,42 @@ public class EmployeeHomeActivity extends AppCompatActivity {
             }
         });
 
-        //Cargar la vista de equipos por defecto al abrir la app
-        if (savedInstanceState == null) {
+        findViewById(R.id.btnNotifications).setOnClickListener(v ->
+                bottomNavigation.setSelectedItemId(R.id.nav_tickets));
+        SysBaseMessagingService.createChannel(this);
+        if (savedInstanceState == null && !openTicket(getIntent())) {
             bottomNavigation.setSelectedItemId(R.id.nav_equipment);
         }
+    }
+
+    @Override protected void onResume() {
+        super.onResume();
+        if (!PushRegistration.configured(this)
+                || !"responsable".equals(getSharedPreferences("UserSession", MODE_PRIVATE)
+                .getString("USER_ROLE", ""))) return;
+        PushRegistration.sync(this);
+        SharedPreferences config = getSharedPreferences("Installation", MODE_PRIVATE);
+        if (Build.VERSION.SDK_INT >= 33 && !config.getBoolean("requested", false)
+                && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)
+                != PackageManager.PERMISSION_GRANTED) {
+            config.edit().putBoolean("requested", true).apply();
+            requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 17);
+        }
+    }
+
+    @Override protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        openTicket(intent);
+    }
+
+    private boolean openTicket(Intent intent) {
+        String id = SysBaseMessagingService.ticketId(intent);
+        if (id == null) return false;
+        intent.removeExtra(SysBaseMessagingService.TICKET_ID);
+        bottomNavigation.setSelectedItemId(R.id.nav_tickets);
+        startActivity(new Intent(this, TicketDetailActivity.class)
+                .putExtra(SysBaseMessagingService.TICKET_ID, id));
+        return true;
     }
 }

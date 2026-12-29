@@ -34,6 +34,11 @@ public class LoginActivity extends AppCompatActivity {
             return insets;
         });
 
+        if (!Session.token(this).isEmpty()) {
+            openHome();
+            return;
+        }
+
         editEmail = findViewById(R.id.editEmail);
         editContraseña = findViewById(R.id.editContraseña);
         btnIniciarSesion = findViewById(R.id.btnIniciarSesion);
@@ -55,13 +60,31 @@ public class LoginActivity extends AppCompatActivity {
         });
     }
 
+    @Override protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        if (SysBaseMessagingService.ticketId(intent) != null && !Session.token(this).isEmpty()) openHome();
+    }
+
+    private void openHome() {
+        Intent home = new Intent(this, EmployeeHomeActivity.class);
+        String id = SysBaseMessagingService.ticketId(getIntent());
+        if (id != null) home.putExtra(SysBaseMessagingService.TICKET_ID, id);
+        home.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        startActivity(home);
+        finish();
+    }
+
     private void iniciarSesionAPI(String email, String password) {
-        LoginRequest request = new LoginRequest(email, password, "mobile");
+        LoginRequest request = new LoginRequest(email, password, "mobile", PushRegistration.installationId(this));
+        btnIniciarSesion.setEnabled(false);
 
         // Petición asíncrona usando Retrofit
         RetrofitClient.getApiService().login(request).enqueue(new Callback<LoginResponse>() {
             @Override
             public void onResponse(Call<LoginResponse> call, Response<LoginResponse> response) {
+                if (isFinishing() || isDestroyed()) return;
+                btnIniciarSesion.setEnabled(true);
                 if (response.isSuccessful() && response.body() != null) {
                     String nombreUsuario = response.body().getUser().getName();
                     String rol = response.body().getUser().getRole();
@@ -77,9 +100,7 @@ public class LoginActivity extends AppCompatActivity {
 
                     Toast.makeText(LoginActivity.this, "Bienvenido " + nombreUsuario, Toast.LENGTH_LONG).show();
 
-                    Intent intent = new Intent(LoginActivity.this, EmployeeHomeActivity.class);
-                    startActivity(intent);
-                    finish();
+                    openHome();
 
                 } else {
 
@@ -90,6 +111,8 @@ public class LoginActivity extends AppCompatActivity {
             @Override
             public void onFailure(Call<LoginResponse> call, Throwable t) {
 
+                if (isFinishing() || isDestroyed()) return;
+                btnIniciarSesion.setEnabled(true);
                 Toast.makeText(LoginActivity.this, "Error de red: " + t.getMessage(), Toast.LENGTH_LONG).show();
             }
         });

@@ -4,6 +4,8 @@
 
     <uses-permission android:name="android.permission.INTERNET" />
 
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
     <application
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
@@ -20,6 +22,7 @@
             android:windowSoftInputMode="adjustResize" />
         <activity
             android:name=".LoginActivity"
+            android:launchMode="singleTop"
             android:exported="true"
             android:windowSoftInputMode="adjustResize">
             <intent-filter>
@@ -41,13 +44,19 @@
             android:name=".AddTicketActivity"
             android:exported="false" />
         <activity
-            android:name=".EquipmentFragment"
+            android:name=".TicketDetailActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
-        <activity
-            android:name=".AllTicketsFragment"
-            android:exported="false"
-            android:windowSoftInputMode="adjustResize" />
+        <service android:name=".SysBaseMessagingService" android:exported="false">
+            <intent-filter>
+                <action android:name="com.google.firebase.MESSAGING_EVENT" />
+            </intent-filter>
+        </service>
+        <meta-data android:name="com.google.firebase.messaging.default_notification_channel_id"
+            android:value="tickets_status_channel" />
+        <meta-data android:name="com.google.firebase.messaging.default_notification_icon"
+            android:resource="@drawable/ic_ticket_status" />
+        <meta-data android:name="com.google.firebase.messaging.default_notification_color"
+            android:resource="@color/naranjaSysbase" />
     </application>
-
 </manifest>

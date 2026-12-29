@@ -4,8 +4,10 @@ public class LoginRequest {
     private String email;
     private String password;
     private String device_name;
+    private String installation_id;
 
-    public LoginRequest(String email, String password, String device_name) {
+    public LoginRequest(String email, String password, String device_name, String installationId) {
+        this.installation_id = installationId;
         this.email = email;
         this.password = password;
         this.device_name = device_name;

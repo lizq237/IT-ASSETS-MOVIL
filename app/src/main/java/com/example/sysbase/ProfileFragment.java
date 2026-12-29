@@ -1,7 +1,10 @@
 package com.example.sysbase;
 
 import android.content.Context;
-import android.content.Intent;
+import android.widget.Toast;
+import retrofit2.Call;
+import retrofit2.Callback;
+import retrofit2.Response;
 import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.view.LayoutInflater;
@@ -29,14 +32,35 @@ public class ProfileFragment extends Fragment {
         String userName = prefs.getString("USER_NAME", "Usuario");
         tvUserName.setText("¡Hola, " + userName + "!");
 
-        // Logica de cerrar sesión
         btnLogout.setOnClickListener(v -> {
-            prefs.edit().clear().apply(); // Borrar sesión
-            Intent intent = new Intent(getActivity(), LoginActivity.class);
-            startActivity(intent);
-            requireActivity().finish(); // Cerrar actividad actual
-        });
+            String token = Session.token(requireContext());
+            if (token.isEmpty()) {
+                Session.end(requireActivity(), null);
+                return;
+            }
+            androidx.fragment.app.FragmentActivity host = requireActivity();
+            btnLogout.setEnabled(false);
+            // Al revocar la sesión, PostgreSQL desvincula su registro FCM en cascada.
+            RetrofitClient.getApiService().logout("Bearer " + token).enqueue(new Callback<Void>() {
+                @Override public void onResponse(Call<Void> call, Response<Void> response) {
+                    if (!token.equals(Session.token(host))) return;
+                    if (response.isSuccessful() || response.code() == 401) {
+                        Session.end(host, null);
+                    } else {
+                        retry();
+                    }
+                }
 
+                @Override public void onFailure(Call<Void> call, Throwable t) { retry(); }
+
+                private void retry() {
+                    if (!isAdded()) return;
+                    btnLogout.setEnabled(true);
+                    Toast.makeText(host, "No se pudo cerrar la sesión. Revisa la red y reintenta.",
+                            Toast.LENGTH_LONG).show();
+                }
+            });
+        });
         return view;
     }
 }
